@@ -61,3 +61,32 @@ def test_change_impact_invalid_file():
     )
 
     assert response.status_code == 404
+
+
+def test_symbol_impact_endpoint():
+    response = client.post(
+        "/api/repositories/symbol-impact",
+        json={
+            "target_file": "app/services/symbol_impact.py",
+            "target_symbol": "analyze_symbol_impact",
+        },
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["target_symbol"] == "analyze_symbol_impact"
+    assert "affected_symbols" in data
+
+
+def test_symbol_impact_invalid_file():
+    response = client.post(
+        "/api/repositories/symbol-impact",
+        json={
+            "target_file": "../../outside.py",
+            "target_symbol": "anything",
+        },
+    )
+
+    assert response.status_code == 400
